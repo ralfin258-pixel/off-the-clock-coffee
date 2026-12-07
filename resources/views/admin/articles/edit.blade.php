@@ -56,7 +56,11 @@
                     <label class="form-label">Gambar Saat Ini</label><br>
 
                     @if($article->gambar)
-                        <img src="{{ asset('storage/' . $article->gambar) }}"
+                        <img src="{{ asset(
+                            str_starts_with($article->gambar, 'uploads/')
+                                ? $article->gambar
+                                : 'uploads/' . $article->gambar
+                        ) }}"
                              width="150"
                              class="rounded mb-2">
                     @else

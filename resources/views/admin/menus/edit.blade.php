@@ -95,10 +95,10 @@
 
                             if (str_starts_with($gambar, 'http')) {
                                 $gambarUrl = $gambar;
-                            } elseif (str_starts_with($gambar, 'menus/')) {
-                                $gambarUrl = asset('storage/' . $gambar);
-                            } else {
+                            } elseif (str_starts_with($gambar, 'uploads/')) {
                                 $gambarUrl = asset($gambar);
+                            } else {
+                                $gambarUrl = asset('uploads/' . $gambar);
                             }
                         @endphp
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CompanyProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CompanyProfileController extends Controller
 {
@@ -37,12 +38,20 @@ class CompanyProfileController extends Controller
         }
 
         if ($request->hasFile('gambar')) {
-            if ($profile->gambar && str_starts_with($profile->gambar, 'company-profile/')) {
-                Storage::disk('public')->delete($profile->gambar);
+            $this->hapusGambar($profile->gambar);
+
+            $folder = public_path('uploads/company-profile');
+
+            if (!file_exists($folder)) {
+                mkdir($folder, 0755, true);
             }
 
-            $validated['gambar'] = $request->file('gambar')
-                ->store('company-profile', 'public');
+            $namaFile = Str::uuid() . '.' .
+                $request->file('gambar')->extension();
+
+            $request->file('gambar')->move($folder, $namaFile);
+
+            $validated['gambar'] = 'uploads/company-profile/' . $namaFile;
         }
 
         $profile->fill($validated);
@@ -50,5 +59,22 @@ class CompanyProfileController extends Controller
 
         return redirect()->route('admin.company-profile.index')
             ->with('success', 'Profil perusahaan berhasil diperbarui.');
+    }
+
+    private function hapusGambar($gambar)
+    {
+        if (!$gambar) {
+            return;
+        }
+
+        if (str_starts_with($gambar, 'uploads/')) {
+            $path = public_path($gambar);
+
+            if (is_file($path)) {
+                unlink($path);
+            }
+        } elseif (str_starts_with($gambar, 'company-profile/')) {
+            Storage::disk('public')->delete($gambar);
+        }
     }
 }

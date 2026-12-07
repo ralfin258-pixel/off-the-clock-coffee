@@ -24,7 +24,11 @@
             </div>
 
             @if($article->gambar)
-                <img src="{{ asset('storage/' . $article->gambar) }}"
+                <img src="{{ asset(
+                    str_starts_with($article->gambar, 'uploads/')
+                        ? $article->gambar
+                        : 'uploads/' . $article->gambar
+                ) }}"
                      class="img-fluid rounded mb-4"
                      style="max-height: 350px;">
             @endif

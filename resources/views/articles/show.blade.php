@@ -34,7 +34,11 @@
             </div>
 
             @if ($article->gambar)
-                <img src="{{ asset('storage/' . $article->gambar) }}"
+                <img src="{{ asset(
+                    str_starts_with($article->gambar, 'uploads/')
+                        ? $article->gambar
+                        : 'uploads/' . $article->gambar
+                ) }}"
                      alt="{{ $article->judul }}"
                      class="img-fluid rounded-3 w-100 mb-4"
                      style="max-height: 450px; object-fit: cover;">

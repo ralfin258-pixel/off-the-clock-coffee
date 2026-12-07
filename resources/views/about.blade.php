@@ -8,7 +8,11 @@
         <div class="col-lg-6">
             @if($profile && $profile->gambar)
                 <img
-                    src="{{ asset('storage/' . $profile->gambar) }}"
+                    src="{{ asset(
+                        str_starts_with($profile->gambar, 'uploads/')
+                            ? $profile->gambar
+                            : 'uploads/' . $companyProfile->gambar
+                    ) }}"
                     alt="{{ $profile->nama_perusahaan }}"
                     class="img-fluid rounded-4 shadow"
                     style="width:100%; height:380px; object-fit:cover;">

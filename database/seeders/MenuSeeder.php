@@ -9,6 +9,9 @@ class MenuSeeder extends Seeder
 {
     public function run(): void
     {
+        if (DB::table('menus')->exists()) {
+            return;
+        }
         DB::table('menus')->insert([
             [
                 'nama_menu' => 'Espresso',

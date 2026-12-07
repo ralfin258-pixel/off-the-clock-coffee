@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class MenuController extends Controller
 {
@@ -36,8 +37,7 @@ class MenuController extends Controller
             'gambar' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $validated['gambar'] = $request->file('gambar')
-            ->store('menus', 'public');
+        $validated['gambar'] = $this->simpanGambar($request);
 
         Menu::create($validated);
 
@@ -66,14 +66,8 @@ class MenuController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($menu->gambar && str_starts_with($menu->gambar, 'menus/')) {
-                Storage::disk('public')->delete($menu->gambar);
-            }
-
-            $validated['gambar'] = $request->file('gambar')
-                ->store('menus', 'public');
-        } else {
-            unset($validated['gambar']);
+            $this->hapusGambar($menu->gambar);
+            $validated['gambar'] = $this->simpanGambar($request);
         }
 
         $menu->update($validated);
@@ -86,14 +80,47 @@ class MenuController extends Controller
     // Menghapus menu
     public function destroy(Menu $menu)
     {
-        if ($menu->gambar && str_starts_with($menu->gambar, 'menus/')) {
-            Storage::disk('public')->delete($menu->gambar);
-        }
+        $this->hapusGambar($menu->gambar);
 
         $menu->delete();
 
         return redirect()
             ->route('admin.menus.index')
             ->with('success', 'Menu berhasil dihapus.');
+    }
+
+    // Menyimpan gambar ke folder public/uploads/menus
+    private function simpanGambar(Request $request)
+    {
+        $folder = public_path('uploads/menus');
+
+        if (!file_exists($folder)) {
+            mkdir($folder, 0755, true);
+        }
+
+        $namaFile = Str::uuid() . '.' .
+            $request->file('gambar')->extension();
+
+        $request->file('gambar')->move($folder, $namaFile);
+
+        return 'uploads/menus/' . $namaFile;
+    }
+
+    // Menghapus gambar baru maupun gambar lama
+    private function hapusGambar($gambar)
+    {
+        if (!$gambar) {
+            return;
+        }
+
+        if (str_starts_with($gambar, 'uploads/')) {
+            $path = public_path($gambar);
+
+            if (is_file($path)) {
+                unlink($path);
+            }
+        } elseif (str_starts_with($gambar, 'menus/')) {
+            Storage::disk('public')->delete($gambar);
+        }
     }
 }

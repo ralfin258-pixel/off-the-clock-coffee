@@ -52,11 +52,15 @@
 
                             <td>
                                 @if($article->gambar)
-                                    <img src="{{ asset('storage/' . $article->gambar) }}"
-                                         width="65"
-                                         height="50"
-                                         style="object-fit: cover; border-radius: 6px;">
-                                @else
+                                <img src="{{ asset(
+                                    str_starts_with($article->gambar, 'uploads/')
+                                        ? $article->gambar
+                                        : 'uploads/' . $article->gambar
+                                ) }}"
+                                    width="65"
+                                    height="50"
+                                    style="object-fit: cover; border-radius: 6px;">
+                            @else
                                     <span class="text-muted">Tidak ada gambar</span>
                                 @endif
                             </td>

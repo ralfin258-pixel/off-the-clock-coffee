@@ -118,9 +118,13 @@
 
                     @if($profile?->gambar)
                         <div class="mb-2">
-                            <img src="{{ asset('storage/' . $profile->gambar) }}"
-                                 width="180"
-                                 class="rounded">
+                            <img src="{{ asset(
+                                str_starts_with($profile->gambar, 'uploads/')
+                                    ? $profile->gambar
+                                    : 'uploads/' . $profile->gambar
+                            ) }}"
+                                width="180"
+                                class="rounded">
                         </div>
                     @endif
 

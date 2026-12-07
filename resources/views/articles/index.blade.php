@@ -21,7 +21,11 @@
                 <div class="card h-100 border-0 shadow-sm">
 
                     @if ($article->gambar)
-                        <img src="{{ asset('storage/' . $article->gambar) }}"
+                        <img src="{{ asset(
+                            str_starts_with($article->gambar, 'uploads/')
+                                ? $article->gambar
+                                : 'uploads/' . $article->gambar
+                        ) }}"
                              class="card-img-top"
                              alt="{{ $article->judul }}"
                              style="height: 220px; object-fit: cover;">

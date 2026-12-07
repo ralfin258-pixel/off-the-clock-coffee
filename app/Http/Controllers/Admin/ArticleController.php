@@ -36,7 +36,18 @@ class ArticleController extends Controller
         $validated['slug'] = Str::slug($validated['judul']);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')->store('articles', 'public');
+            $folder = public_path('uploads/articles');
+
+            if (!file_exists($folder)) {
+                mkdir($folder, 0755, true);
+            }
+
+            $namaFile = Str::uuid() . '.' .
+                $request->file('gambar')->extension();
+
+            $request->file('gambar')->move($folder, $namaFile);
+
+            $validated['gambar'] = 'uploads/articles/' . $namaFile;
         }
 
         Article::create($validated);
@@ -69,11 +80,20 @@ class ArticleController extends Controller
         $validated['slug'] = Str::slug($validated['judul']);
 
         if ($request->hasFile('gambar')) {
-            if ($article->gambar && str_starts_with($article->gambar, 'articles/')) {
-                Storage::disk('public')->delete($article->gambar);
+            $this->hapusGambar($article->gambar);
+
+            $folder = public_path('uploads/articles');
+
+            if (!file_exists($folder)) {
+                mkdir($folder, 0755, true);
             }
 
-            $validated['gambar'] = $request->file('gambar')->store('articles', 'public');
+            $namaFile = Str::uuid() . '.' .
+                $request->file('gambar')->extension();
+
+            $request->file('gambar')->move($folder, $namaFile);
+
+            $validated['gambar'] = 'uploads/articles/' . $namaFile;
         }
 
         $article->update($validated);
@@ -84,13 +104,28 @@ class ArticleController extends Controller
 
     public function destroy(Article $article)
     {
-        if ($article->gambar && str_starts_with($article->gambar, 'articles/')) {
-            Storage::disk('public')->delete($article->gambar);
-        }
+        $this->hapusGambar($article->gambar);
 
         $article->delete();
 
         return redirect()->route('admin.articles.index')
             ->with('success', 'Artikel berhasil dihapus.');
+    }
+
+    private function hapusGambar($gambar)
+    {
+        if (!$gambar) {
+            return;
+        }
+
+        if (str_starts_with($gambar, 'uploads/')) {
+            $path = public_path($gambar);
+
+            if (is_file($path)) {
+                unlink($path);
+            }
+        } elseif (str_starts_with($gambar, 'articles/')) {
+            Storage::disk('public')->delete($gambar);
+        }
     }
 }

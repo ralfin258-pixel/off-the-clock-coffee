@@ -11,7 +11,7 @@
                     src="{{ asset(
                         str_starts_with($profile->gambar, 'uploads/')
                             ? $profile->gambar
-                            : 'uploads/' . $companyProfile->gambar
+                            : 'uploads/' . $profile->gambar
                     ) }}"
                     alt="{{ $profile->nama_perusahaan }}"
                     class="img-fluid rounded-4 shadow"
